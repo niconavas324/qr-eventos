@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generador QR — GoPass</title>
+
+  <link rel="stylesheet" href="creador.css" />
+
+  <!-- Librerías (sin cambios) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="creador.js" defer></script>
+</head>
+<body class="gp-qr">
+  <!-- Fondo -->
+  <div class="bg">
+    <div class="bg-layers"></div>
+    <div class="bg-dots"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" class="brand-logo" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00b569"/>
+            <stop offset="1" stop-color="#00db82"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+        <g fill="rgba(255,255,255,.92)">
+          <rect x="16" y="16" width="10" height="10" rx="2"/>
+          <rect x="38" y="16" width="10" height="10" rx="2"/>
+          <rect x="16" y="38" width="10" height="10" rx="2"/>
+          <rect x="30" y="30" width="8" height="8" rx="2"/>
+          <rect x="42" y="34" width="6" height="6" rx="2"/>
+          <rect x="34" y="44" width="6" height="6" rx="2"/>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <h1>GoPass</h1>
+        <p>Generador de entradas</p>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab-btn" type="button" onclick="mostrarSeccion('generar')">QR</button>
+      <button class="tab-btn" type="button" onclick="mostrarSeccion('estadisticas')">Estadísticas</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <!-- GENERAR -->
+    <section id="generar-section" class="panel">
+      <header class="panel-head">
+        <h2>Generar entrada QR</h2>
+        <p class="muted">Elige el tipo y genera el código. Si es invitado especial, agrega su nombre.</p>
+      </header>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="tipo-entrada">Tipo de entrada</label>
+          <select id="tipo-entrada" required>
+            <option value="" disabled selected>Seleccione tipo</option>
+            <option value="preventa">Preventa</option>
+            <option value="fase1">Fase 1</option>
+            <option value="fase2">Fase 2</option>
+            <option value="specialguest">Special Guest</option>
+          </select>
+        </div>
+
+        <div id="campo-nombre" class="field hidden">
+          <label for="nombre-invitado">Nombre del invitado</label>
+          <input id="nombre-invitado" type="text" placeholder="Nombre y apellido" />
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-brand pulse" type="button" onclick="generarQR()">Generar QR</button>
+        </div>
+      </div>
+
+      <!-- Resultado -->
+      <div id="qr-result" class="qr-result hidden" aria-live="polite">
+        <div class="qr-card">
+          <div class="qr-photo">
+            <div id="qr-code" class="qr-canvas-wrapper" aria-label="Código QR generado"></div>
+          </div>
+          <p id="numero-entrada" class="ticket-code"></p>
+          <button id="download-btn" class="btn btn-outline ripple" type="button" onclick="descargarQR()">Descargar QR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTADÍSTICAS (siempre DEBAJO del ticket) -->
+    <section id="estadisticas-section" class="panel hidden">
+      <header class="panel-head">
+        <h2>Estadísticas de entradas</h2>
+        <p class="muted">Conteo por tipo en tiempo real</p>
+      </header>
+
+      <div class="stats-grid">
+        <!-- TOTAL ocupa las dos columnas -->
+        <article class="stat-card stat-total">
+          <p class="label">Generadas</p>
+          <p id="total-entradas" class="value value-lg">0</p>
+        </article>
+
+        <!-- Orden: Preventa - Fase 1 / Fase 2 - Special Guest -->
+        <article class="stat-card">
+          <p class="label">Preventa</p>
+          <p id="total-preventa" class="value">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="label">Fase 1</p>
+          <p id="total-fase1" class="value">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="label">Fase 2</p>
+          <p id="total-fase2" class="value">0</p>
+        </article>
+        <article class="stat-card">
+          <p class="label">Special Guest</p>
+          <p id="total-specialguest" class="value">0</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

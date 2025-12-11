@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Validador — GoPass</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <link rel="stylesheet" href="validador.css" />
+
+  <!-- Libs -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <!-- Sonidos (mismos IDs/funciones) -->
+  <script>
+    const successSound=new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAFbgCenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6e//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAAQVuix9NaQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=');
+    const errorSound  =new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAAFbgCenp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6e//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAAAVui+rAhgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=');
+    successSound.load(); errorSound.load();
+    window.playSuccessSound=()=>successSound.play().catch(()=>{});
+    window.playErrorSound  =()=>errorSound.play().catch(()=>{});
+  </script>
+
+  <!-- Tu lógica (sin cambios) -->
+  <script src="validador.js" defer></script>
+</head>
+<body class="gp-val">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" class="brand-logo" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00b569"/>
+            <stop offset="1" stop-color="#00db82"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+        <g fill="rgba(255,255,255,.92)">
+          <rect x="16" y="16" width="10" height="10" rx="2"/>
+          <rect x="38" y="16" width="10" height="10" rx="2"/>
+          <rect x="16" y="38" width="10" height="10" rx="2"/>
+          <rect x="30" y="30" width="8" height="8" rx="2"/>
+          <rect x="42" y="34" width="6" height="6" rx="2"/>
+          <rect x="34" y="44" width="6" height="6" rx="2"/>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <h1>GoPass</h1>
+        <p>Validador de entradas</p>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab-btn" type="button" onclick="mostrarSeccion('scanner')">Escanear</button>
+      <button class="tab-btn" type="button" onclick="mostrarSeccion('estadisticas')">Estadísticas</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <!-- SCANNER -->
+    <section id="scanner-section" class="panel">
+      <header class="panel-head">
+        <h2>Escáner</h2>
+        <p class="muted">Apunta al QR. La cámara se activa automáticamente.</p>
+      </header>
+
+      <div class="scanner">
+        <video id="scanner" autoplay playsinline></video>
+        <!-- guía mínima, sin animaciones -->
+        <div class="guide">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div id="result" class="scan-status">Escaneando código QR...</div>
+
+      <div id="entrada-info" class="hidden entrada-info"></div>
+
+      <div class="back-row">
+        <a href="index.html" class="btn btn-outline">Volver al menú</a>
+      </div>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section id="estadisticas-section" class="panel hidden">
+      <header class="panel-head">
+        <h2>Estadísticas en tiempo real</h2>
+        <p class="muted">Se actualizan automáticamente.</p>
+      </header>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <p class="label">Total</p>
+          <p id="total-entradas" class="value">--</p>
+        </article>
+        <article class="stat-card">
+          <p class="label">Validadas</p>
+          <p id="entradas-validadas" class="value">--</p>
+        </article>
+        <article class="stat-card">
+          <p class="label">Restantes</p>
+          <p id="entradas-restantes" class="value">--</p>
+        </article>
+      </div>
+
+      <div class="back-row">
+        <a href="index.html" class="btn btn-outline">Volver al menú</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Popup -->
+  <div id="popup-error" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popup-message">
+    <div class="popup-content">
+      <p id="popup-message">Error</p>
+      <button class="btn btn-brand" onclick="cerrarPopup()">Entendido</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ingresar — GoPass</title>
+
+  <link rel="stylesheet" href="index.css" />
+
+  <!-- Firebase (sin cambios) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+</head>
+
+<body>
+  <!-- INTRO · mosaico tipo QR + flash -->
+  <div id="intro" aria-hidden="true">
+    <div class="qr-grid">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="click-flash"></div>
+  </div>
+
+  <!-- Fondo dinámico -->
+  <div class="bg">
+    <div class="bg-layers"></div>
+    <div class="bg-dots"></div>
+    <div class="bg-scanline"></div>
+    <div class="bg-particles"></div>
+  </div>
+
+  <main class="wrap">
+    <!-- 1) Marca GoPass (aparece después de “Bienvenido”) -->
+    <header class="brand step step-1" aria-label="GoPass">
+      <!-- MISMO SVG, solo colores vibrantes en el gradiente -->
+      <svg viewBox="0 0 64 64" class="brand-logo" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00b569"/>
+            <stop offset="1" stop-color="#00db82"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+        <g fill="rgba(255,255,255,.92)">
+          <rect x="16" y="16" width="10" height="10" rx="2"/>
+          <rect x="38" y="16" width="10" height="10" rx="2"/>
+          <rect x="16" y="38" width="10" height="10" rx="2"/>
+          <rect x="30" y="30" width="8"  height="8"  rx="2"/>
+          <rect x="42" y="34" width="6"  height="6"  rx="2"/>
+          <rect x="34" y="44" width="6"  height="6"  rx="2"/>
+        </g>
+      </svg>
+
+      <div class="brand-text">
+        <h1>GoPass</h1>
+        <p>Accesos sin filas</p>
+      </div>
+    </header>
+
+    <!-- 2) Bienvenido: typing y luego sale de pantalla -->
+    <div class="typing step step-2">
+      <span>BIENVENIDO</span>
+    </div>
+
+    <!-- 3) Tarjeta de login (misma lógica) -->
+    <section class="card step step-3">
+      <header class="card-head">
+        <h2>Inicia sesión</h2>
+        <p class="muted">Accede a tu panel y valida entradas en segundos.</p>
+      </header>
+
+      <form class="form" onsubmit="login(); return false;">
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" required autocomplete="username" placeholder="tucorreo@gmail.com" />
+        </div>
+
+        <div class="field password-field">
+          <div class="label-row">
+            <label for="password">Contraseña</label>
+            <!-- Botón SVG para mostrar/ocultar contraseña -->
+            <button type="button" class="toggle-pass" aria-pressed="false" aria-label="Mostrar contraseña" title="Mostrar/ocultar contraseña">
+              <!-- Ojo abierto -->
+              <svg class="icon-eye eye-open" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              <!-- Ojo tachado -->
+              <svg class="icon-eye eye-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M10.6 10.6A3.2 3.2 0 0 0 8.8 14M12 6c6.5 0 10 6 10 6a18.2 18.2 0 0 1-3.5 4.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5.5 7.9A18.5 18.5 0 0 0 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </button>
+          </div>
+          <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        <button class="btn btn-brand" type="submit" aria-label="Ingresar al sistema">Ingresar</button>
+        <p id="error-message" class="error" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <small class="muted">© <span id="yy"></span> GoPass</small>
+    </footer>
+  </main>
+
+  <script>
+    // Año footer
+    document.getElementById('yy').textContent = new Date().getFullYear();
+
+    // Secuencia: Intro → (Solo) Bienvenido (typing) → Bienvenido sale → Marca → Login
+    window.addEventListener('load', () => {
+      const intro = document.getElementById('intro');
+
+      const INTRO_END = 1700;            // fin mosaico + flash
+      const HIDE_INTRO = INTRO_END - 100;
+
+      const TYPING_START = INTRO_END + 200;     // aparece Bienvenido (solo)
+      const TYPING_DURATION = 1400;             // coincide con @keyframes typing
+      const TYPING_HOLD = 300;                  // pequeño respiro visible
+      const TYPING_EXIT = TYPING_START + TYPING_DURATION + TYPING_HOLD;
+
+      const BRAND_IN = TYPING_EXIT + 300;       // entra marca tras salir “Bienvenido”
+      const CARD_IN  = BRAND_IN + 900;          // entra login
+
+      // Intro
+      setTimeout(()=> intro.classList.add('hide'), HIDE_INTRO);
+
+      // “Bienvenido”
+      setTimeout(()=> document.body.classList.add('show-step-2'), TYPING_START);
+      setTimeout(()=> document.body.classList.add('typing-out'), TYPING_EXIT);
+
+      // Marca y Login
+      setTimeout(()=> document.body.classList.add('show-step-1'), BRAND_IN);
+      setTimeout(()=> document.body.classList.add('show-step-3'), CARD_IN);
+
+      // Limpieza
+      setTimeout(()=> intro.remove(), CARD_IN + 600);
+    });
+
+    // Mostrar / ocultar contraseña (sin tocar tu login())
+    (function(){
+      const btn = document.querySelector('.toggle-pass');
+      const input = document.getElementById('password');
+      if(!btn || !input) return;
+      btn.addEventListener('click', () => {
+        const showing = input.type === 'password';
+        input.type = showing ? 'text' : 'password';
+        btn.classList.toggle('is-on', showing);
+        btn.setAttribute('aria-pressed', String(showing));
+        btn.setAttribute('aria-label', showing ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      });
+    })();
+  </script>
+</body>
+</html>

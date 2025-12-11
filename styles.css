@@ -1,0 +1,561 @@
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #000; /* fondo negro */
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.container {
+    background-color: #111;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    max-width: 400px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+h1 {
+    color: #333;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #ffffff;
+}
+
+p {
+    color: #1c1c1c;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+select {
+    width: 102%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+.hidden {
+    display: none;
+}
+
+#qr-container {
+    text-align: center;
+    margin-top: 20px;
+}
+
+#qr-code {
+    margin: 20px 0;
+}
+
+#numero-entrada {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 10px 0;
+    color: #2e7d32;
+}
+
+#download-btn {
+    background-color: #2196F3;
+}
+
+#download-btn:hover {
+    background-color: #0b7dda;
+}
+/* Mensajes de error */
+.error {
+    color: #d32f2f;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+}
+
+.scanner-container {
+    position: relative;
+}
+
+#result {
+    padding: 10px;
+    text-align: center;
+    background: #f5f5f5;
+    margin: 10px 0;
+}
+
+button {
+    margin-top: 10px;
+    background: #2196F3;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 2px;
+}
+/* Estilos específicos para admin.html */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+#logout-btn {
+    background-color: #f44336;
+    padding: 0.5rem 1rem;
+    margin: 0.5rem 1rem;
+}
+
+.admin-section {
+    margin-bottom: 3rem;
+    padding: 1.5rem;
+    background: #1c1c1c;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    color: #ffffff;
+}
+
+.form-group {
+    margin-bottom: 2rem;
+}
+
+.user-list {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #2b2b2b;
+}
+
+.btn-edit, .btn-delete {
+    padding: 5px 10px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-edit {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.btn-delete {
+    background-color: #f44336;
+    color: white;
+}
+
+.stats-container {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    flex: 1;
+    min-width: 200px;
+    padding: 1.5rem;
+    background: #2a2a2a;
+    color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.message {
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+/* Estilos para el modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #1e1e1e;
+    color: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    border-radius: 8px;
+    width: 80%;
+    max-width: 500px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.close-modal {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-modal:hover {
+    color: black;
+}
+
+/* Estilos para los botones en estado de carga */
+button[disabled] {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+.start-button {
+    display: block;
+    margin: 20px auto;
+    padding: 15px 30px;
+    font-size: 18px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.start-button:hover {
+    background-color: #45a049;
+}
+#qr-result {
+    margin-top: 30px;
+    text-align: center;
+}
+
+#qr-code {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+#qr-code canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+
+#nombre-en-arte {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 250px;
+    color: #2e7d32;
+    letter-spacing: 4px;
+    text-align: center;
+    margin-top:30px;
+}
+
+.logo {
+    display: block;
+    max-width: 400px; /* ajusta este valor si quieres más pequeño o más grande */
+    height: auto;
+    margin: 20px auto 30px auto; /* arriba, derecha, abajo, izquierda */
+}
+
+.main-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: 40px;
+}
+
+.container h1 {
+    color: #fff;
+    margin-bottom: 20px;
+    font-size: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    color: #ccc;
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 92%;
+    padding: 10px 12px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background: #2b2b2b;
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+button[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+button[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+#campo-nombre label {
+    color: #ffffff; /* Cambia este color por el que desees */
+    font-weight: bold;
+    font-size: 16px;
+}
+
+#campo-nombre input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #888;
+    border-radius: 4px;
+    background-color: #1e1e1e; /* Fondo oscuro */
+    color: #ffffff; /* Color del texto */
+    font-size: 16px;
+    margin-top: 5px;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center; /* opcional, para centrar los botones */
+    margin-bottom: 2rem;
+}
+
+.btn-action {
+    flex: 1;
+    flex-basis: 220px;
+    max-width: none;  /* ancho más grande */
+    padding: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    background-color: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+
+
+.btn-action:hover {
+    background-color: #0b7dda;
+}
+
+.btn-logout {
+    background-color: #f44336;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-logout:hover {
+    background-color: #d32f2f;
+}
+/* Botones para ver estadísticas en creador */
+
+.btn-estadisticas {
+    background-color: #2196F3;  /* azul principal */
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    margin: 0 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 7px rgba(33, 150, 243, 0.5);
+    min-width: 140px;
+    text-align: center;
+}
+
+.btn-estadisticas:hover {
+    background-color: #0b7dda;  /* azul más oscuro */
+    box-shadow: 0 5px 12px rgba(11, 125, 218, 0.7);
+}
+
+.entrada-info {
+    padding: 1em;
+    margin-top: 1em;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    display: none;
+}
+.entrada-info.valid {
+    background-color: #4CAF50;
+    display: block;
+}
+
+.popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+.popup.hidden {
+    display: none;
+}
+
+.popup-content {
+    background-color: #f44336;
+    padding: 2em;
+    border-radius: 10px;
+    text-align: center;
+    color: white;
+    font-size: 1.4em;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+.popup-content button {
+    margin-top: 1em;
+    background: white;
+    color: #f44336;
+    border: none;
+    padding: 0.6em 1.2em;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.tab-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+.tab-buttons button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-back {
+    display: inline-block;
+    background-color: #2c3e50;
+    color: white;
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    margin-top: 2rem;
+}
+.btn-back:hover {
+    background-color: #1a252f;
+    transform:scale(1.05);
+}
+
+#estadisticas-section {
+    margin-top: 40px;
+    padding: 20px;
+}
+
+.titulo-estadisticas {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.estadisticas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.estadistica-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.estadistica-card:hover {
+    transform: scale(1.03);
+}
+
+.etiqueta {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.valor {
+    font-size: 28px;
+    font-weight: bold;
+      color: #222;
+}

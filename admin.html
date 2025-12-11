@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel de Administración — GoPass</title>
+
+  <link rel="stylesheet" href="admin.css" />
+
+  <!-- Firebase (sin cambios) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <!-- Lógica del panel -->
+  <script src="admin.js" defer></script>
+</head>
+<body class="gp-admin">
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <!-- Logo SVG consistente -->
+      <svg viewBox="0 0 64 64" class="brand-logo" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00b569" />
+            <stop offset="1" stop-color="#00db82" />
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#g)"/>
+        <g fill="rgba(255,255,255,.92)">
+          <rect x="16" y="16" width="10" height="10" rx="2"/>
+          <rect x="38" y="16" width="10" height="10" rx="2"/>
+          <rect x="16" y="38" width="10" height="10" rx="2"/>
+          <rect x="30" y="30" width="8" height="8" rx="2"/>
+          <rect x="42" y="34" width="6" height="6" rx="2"/>
+          <rect x="34" y="44" width="6" height="6" rx="2"/>
+        </g>
+      </svg>
+      <div class="brand-text">
+        <h1 class="title">GoPass</h1>
+        <p class="subtitle">Panel de administración</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-generate-qr" class="btn btn-quiet">Generar QR</button>
+      <button id="btn-validate-qr" class="btn btn-quiet">Validar QR</button>
+      <button id="logout-btn" class="btn btn-brand">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <!-- Píldoras de estado -->
+  <section class="meta-strip">
+    <div class="meta-pill"><span class="dot"></span>Sesión activa</div>
+    <div class="meta-pill"><span class="dot dot-green"></span>Rol: Administrador</div>
+  </section>
+
+  <!-- Contenido -->
+  <main class="shell">
+    <!-- Resumen -->
+    <section class="panel">
+      <header class="panel-head">
+        <h2>Resumen en vivo</h2>
+        <p class="muted">Monitorea lo esencial de tus accesos</p>
+      </header>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <h3>Total de entradas</h3>
+          <p id="total-entries" class="stat-num">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Validadas</h3>
+          <p id="validated-entries" class="stat-num">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Por tipo</h3>
+          <ul id="entries-by-type" class="type-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Gestión de usuarios -->
+    <section class="panel">
+      <header class="panel-head">
+        <h2>Gestión de usuarios</h2>
+        <p class="muted">Crea, edita y administra roles</p>
+      </header>
+
+      <div class="user-grid">
+        <!-- Crear usuario -->
+        <div class="card-form">
+          <h3>Crear nuevo usuario</h3>
+
+          <div class="form-row">
+            <label for="new-user-email">Correo electrónico</label>
+            <input type="email" id="new-user-email" placeholder="tucorreo@empresa.com" />
+          </div>
+
+          <div class="form-row">
+            <div class="label-row">
+              <label for="new-user-password">Contraseña</label>
+              <!-- Ojo: toggle de visibilidad -->
+              <button type="button" class="eye-toggle" aria-label="Mostrar u ocultar contraseña" data-target="#new-user-password">
+                <svg class="eye-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path fill="currentColor" d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-2.2a2.8 2.8 0 100-5.6 2.8 2.8 0 000 5.6z"/>
+                </svg>
+              </button>
+            </div>
+            <input type="password" id="new-user-password" placeholder="••••••••" />
+          </div>
+
+          <div class="form-row">
+            <label for="new-user-role">Rol</label>
+            <select id="new-user-role">
+              <option value="admin">Administrador</option>
+              <option value="creador">Creador de QR</option>
+              <option value="validador">Validador</option>
+            </select>
+          </div>
+
+          <button id="create-user-btn" class="btn btn-brand">Crear usuario</button>
+          <p id="user-creation-message" class="form-message"></p>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div class="card-table">
+          <div class="table-head">
+            <h3>Usuarios registrados</h3>
+            <div class="table-tools">
+              <div class="search">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path fill="currentColor" d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 10-.7.7l.3.3v.8L20 21.5 21.5 20 15.5 14zm-6 0A4.5 4.5 0 119.5 5 4.5 4.5 0 019.5 14z"/>
+                </svg>
+                <input type="text" placeholder="Buscar (visual)" oninput="filterUsersTable(this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="users-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Fecha creación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-list-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Helpers UI locales -->
+  <script>
+    // Toggle de contraseña del creador de usuario
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.eye-toggle');
+      if (!btn) return;
+      const target = document.querySelector(btn.dataset.target);
+      if (!target) return;
+      target.type = target.type === 'password' ? 'text' : 'password';
+      btn.classList.toggle('is-on');
+    });
+
+    // Filtro visual de tabla
+    window.filterUsersTable = function (q='') {
+      q = q.toLowerCase().trim();
+      document.querySelectorAll('#users-list-body tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    };
+  </script>
+</body>
+</html>

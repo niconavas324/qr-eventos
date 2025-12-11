@@ -1,0 +1,211 @@
+/* =======================
+   GoPass — Generador QR
+   ======================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --gp-primary:#00b569;
+  --gp-accent:#00db82;
+
+  --ink:#e8edf5;
+  --muted:#a6b1be;
+
+  --surface:#0b0f11;
+  --surface2:#0e1316;
+  --panel:rgba(16,22,27,.78);
+  --panel-strong:#101820;
+  --border:#1f2a33;
+
+  --field-bg:#111a21;
+
+  --r-lg:20px;
+  --r:12px;
+  --sh-1:0 12px 32px rgba(0,0,0,.40);
+  --sh-2:0 18px 52px rgba(0,0,0,.55);
+}
+
+*{ box-sizing:border-box }
+html,body{ height:100%; margin:0; overflow-x:hidden }
+body.gp-qr{
+  color:var(--ink);
+  font:400 16px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(0,219,130,.10), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(0,181,105,.10), transparent 60%),
+    linear-gradient(180deg, var(--surface2), var(--surface));
+}
+
+/* Fondo sutil */
+.bg{ position:fixed; inset:0; z-index:-1; overflow:hidden }
+.bg-layers{ position:absolute; inset:-8%; background:linear-gradient(180deg, #0c1215, #0b0f11) }
+.bg-dots{
+  position:absolute; inset:0; opacity:.12; pointer-events:none;
+  background-image:
+    radial-gradient(circle 1px at 20px 20px, rgba(255,255,255,.6) 99%, transparent 100%),
+    radial-gradient(circle 1px at 60px 60px, rgba(255,255,255,.5) 99%, transparent 100%);
+  background-size:80px 80px, 80px 80px;
+  animation: dotsMove 24s linear infinite;
+}
+@keyframes dotsMove{ from{ transform:translate3d(0,0,0)} to{ transform:translate3d(-80px,-80px,0)} }
+
+/* ===== Topbar ===== */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 16px;
+  position:sticky; top:0; z-index:20;
+  backdrop-filter: blur(10px) saturate(140%);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  border-bottom:1px solid var(--border);
+}
+.brand{ display:flex; align-items:center; gap:12px }
+.brand-logo{ width:42px; height:42px; border-radius:12px; filter:drop-shadow(0 10px 22px rgba(0,219,130,.35)) }
+.brand-text h1{ margin:0; font-size:22px }
+.brand-text p{ margin:2px 0 0; font-size:12px; color:rgba(255,255,255,.7) }
+
+/* Tabs */
+.tabs{ display:flex; gap:8px; flex-wrap:wrap }
+.tab-btn{
+  appearance:none; cursor:pointer;
+  border:1px solid color-mix(in srgb, #fff 12%, transparent);
+  background: color-mix(in srgb, #fff 6%, transparent);
+  color:var(--ink); font-weight:700;
+  padding:10px 14px; border-radius:12px;
+  transition: filter .15s, transform .08s, background .2s;
+}
+.tab-btn:hover{ filter:brightness(1.06) }
+.tab-btn:active{ transform:translateY(1px) }
+
+/* ===== Contenedor (una sola columna siempre) ===== */
+.shell{ max-width:1040px; margin:16px auto 40px; padding:0 16px; display:grid; gap:16px }
+
+/* ===== Panel ===== */
+.panel{
+  background: var(--panel);
+  border:1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  padding:16px;
+  opacity:0; transform:translateY(10px);
+  animation: panelIn .45s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes panelIn{ to{ opacity:1; transform:none } }
+.panel-head h2{ margin:0 0 4px; font-size:20px }
+.panel-head .muted{ margin:0; color:var(--muted); font-size:14px }
+
+/* ===== Formulario ===== */
+.form-grid{
+  display:grid; gap:14px; margin-top:12px;
+  grid-template-columns: 1fr 1fr auto;
+  align-items:end;
+}
+@media (max-width:780px){ .form-grid{ grid-template-columns:1fr; align-items:stretch } }
+
+.field label{ display:block; margin:0 0 6px; color:var(--muted); font-size:13px }
+.field select,
+.field input{
+  width:100%; padding:12px 14px; border-radius:12px;
+  border:1px solid var(--border);
+  background: var(--field-bg); color:#e9f2fb; font-size:16px; outline:none;
+  transition: box-shadow .15s, border-color .15s, transform .2s;
+}
+.field input::placeholder{ color:#8fa0af }
+.field select:focus,
+.field input:focus{
+  border-color: color-mix(in srgb, var(--gp-primary) 56%, var(--border));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gp-accent) 18%, transparent);
+}
+
+/* Botones */
+.actions{ display:flex; gap:10px }
+.btn{
+  appearance:none; border:0; cursor:pointer; font-weight:700;
+  padding:12px 16px; border-radius:14px;
+  transition: transform .08s, filter .15s, box-shadow .15s;
+}
+.btn:active{ transform:translateY(1px) }
+.btn.btn-brand{
+  color:#0b0f11;
+  background: linear-gradient(135deg, var(--gp-primary), var(--gp-accent));
+  box-shadow:0 12px 28px rgba(0,219,130,.35);
+}
+.btn.btn-outline{
+  color:var(--ink);
+  background: color-mix(in srgb, #ffffff 6%, transparent);
+  border:1px solid color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+/* Animaciones de botones */
+.pulse{ animation: pulse 2.6s ease-in-out infinite }
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,255,255,0) } 50%{ box-shadow:0 0 0 10px rgba(255,255,255,.12) } }
+.ripple{ position:relative; overflow:hidden }
+.ripple:after{
+  content:""; position:absolute; inset:auto 50% 50% auto; width:0; height:0;
+  border-radius:50%; background:rgba(255,255,255,.25);
+  transform:translate(-50%,-50%); transition: width .35s, height .35s, inset .35s;
+}
+.ripple:active:after{ inset:auto 50% 50% auto; width:240px; height:240px }
+
+/* ===== Resultado QR ===== */
+.qr-result{ margin-top:16px }
+.qr-result:not(.hidden){ opacity:0; transform:translateY(10px); animation: fadeUp .45s ease forwards }
+@keyframes fadeUp{ to{ opacity:1; transform:none } }
+.qr-card{
+  display:grid; justify-items:center; gap:14px;
+  background: var(--panel-strong);
+  border:1px solid var(--border);
+  border-radius:16px; padding:18px 16px;
+  box-shadow:var(--sh-2);
+}
+.qr-photo{
+  border-radius:14px; overflow:hidden; background:#0b0f11;
+  box-shadow: 0 18px 46px rgba(255,255,255,.14), 0 0 0 1px #1c252d inset;
+}
+.qr-canvas-wrapper{
+  width:min(360px, 82vw); aspect-ratio:3/5; display:grid; place-items:center;
+}
+.qr-canvas-wrapper canvas, .qr-canvas-wrapper img{ max-width:100%; max-height:100%; object-fit:contain; display:block }
+.ticket-code{
+  margin:0; font-weight:800; letter-spacing:.3px;
+  background: linear-gradient(135deg, var(--gp-primary), var(--gp-accent));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* ===== ESTADÍSTICAS (2 columnas bajo el ticket) ===== */
+.stats-grid{
+  display:grid;
+  gap:12px;
+  margin-top:12px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.stat-total{ grid-column: 1 / -1 }
+.value-lg{ font-size: clamp(28px, 6.4vw, 40px) }
+.stat-card{
+  background: var(--panel-strong);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 12px;
+  text-align: center;
+  display: grid;
+  align-content: center;
+  min-height: 110px;
+}
+.stat-card .label{ margin:0 0 6px; color:#cfd7e2; font-size:13px }
+.stat-card .value{
+  margin:0; font-size: clamp(22px, 5.2vw, 32px); font-weight:800; line-height:1;
+  background: linear-gradient(135deg, var(--gp-primary), var(--gp-accent));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+/* Utilidades */
+.hidden{ display:none !important }
+:focus-visible{ outline:3px solid color-mix(in srgb, var(--gp-accent) 60%, transparent); outline-offset:2px; border-radius:12px }
+
+/* Móvil pequeño extra */
+@media (max-width: 400px){
+  .topbar{ padding: 12px 12px }
+  .brand-logo{ width: 32px; height: 32px }
+  .brand-text h1{ font-size: 18px }
+  .brand-text p{ font-size: 11px }
+  .btn{ padding: 10px 12px; border-radius: 12px; font-size: 14px }
+  .qr-canvas-wrapper{ width: min(300px, 86vw) }
+}
